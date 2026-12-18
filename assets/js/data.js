@@ -256,7 +256,7 @@ settings: {
   pourMs: 1400,         // 재료가 담기는 화면이 보이는 시간 (1000 = 1초)
   houseNeutralMin: 7,   // 「딱 맞는 게 없어요」를 이 횟수 이상 고르면 하우스 블렌드
   houseTopMax: 2,       // 가장 높은 점수가 이 값 이하이면 하우스 블렌드
-  logUrl: 'https://script.google.com/macros/s/AKfycbx7SRsnOsgZO2e-QDvK8SXAyTB9jT8um-sKxPF7jyk8ut5g1rWb242XohWZ5eufSxVXEw/exec',           // 결과 수집 주소 (구글 Apps Script 웹 앱 URL) — 비워 두면 수집 안 함
+  logUrl: 'https://script.google.com/macros/s/AKfycbzQORxqGfUtmqnkD9-zwLgDegOZ30h0JSdDvXMVwbefuyYdmA8rT0Ogkb9su2frtAS0NA/exec',           // 결과 수집 주소 (구글 Apps Script 웹 앱 URL) — 비워 두면 수집 안 함
   logName: true         // 수집할 때 닉네임도 같이 저장 (false 로 바꾸면 닉네임 빼고 저장)
 }
 };
