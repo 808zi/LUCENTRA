@@ -16,6 +16,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 $$('[data-t]').forEach(el => { if (T[el.dataset.t] != null) el.textContent = T[el.dataset.t]; });
 $$('[data-t-root]').forEach(el => { el.textContent = R[el.dataset.tRoot] || ''; });
 if (T.gameLink) $('#rGame').href = T.gameLink;
+if (S.logUrl) $('[data-t="privacyNote"]').hidden = false;
 $('[data-chips]').innerHTML = (T.mainChips || []).map(c => `<span>${esc(c)}</span>`).join('');
 
 /* ---------- 해 장식 ---------- */
@@ -233,7 +234,7 @@ function pour(a){
   go('pour');
   clearTimeout(pourT);
   pourT = setTimeout(() => {
-    if (answers.length >= N) showResult();
+    if (answers.length >= N){ showResult(); logResult(); }
     else { qi = answers.length; showQ(); }
   }, S.pourMs || 1400);
 }
@@ -416,6 +417,72 @@ $('#saveShare').addEventListener('click', () => { if (blobFile) navigator.share(
 $('#saveClose').addEventListener('click', () => { modal.hidden = true; });
 modal.addEventListener('click', e => { if (e.target === modal) modal.hidden = true; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) modal.hidden = true; });
+
+/* ---------- 공유 (카카오톡 · 링크 복사) ---------- */
+const SH = R.share || {};
+const shareUrl = () => SH.url || (location.origin + location.pathname);
+function shareText(){
+  const {info} = last;
+  return fmt(SH.text || '', {name:userName, drink:info.name, type:info.label, one:info.one.replace(/\n/g, ' ')});
+}
+let toastT = 0;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400);
+}
+async function copyText(s){
+  try { await navigator.clipboard.writeText(s); return true; } catch(_){}
+  const ta = document.createElement('textarea'); ta.value = s; ta.style.cssText = 'position:fixed;opacity:0';
+  document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch(_){}
+  ta.remove(); return ok;
+}
+async function copyShare(){
+  if (await copyText(shareText() + '\n' + shareUrl())) toast(T.copied || '복사되었습니다.');
+}
+// 카카오 SDK (키가 있을 때만 불러옴)
+let kakaoReady = null;
+function kakao(){
+  if (!SH.kakaoKey) return Promise.resolve(false);
+  if (!kakaoReady) kakaoReady = new Promise(res => {
+    const s = document.createElement('script');
+    s.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.8.2/kakao.min.js';
+    s.onload = () => { try { if (!Kakao.isInitialized()) Kakao.init(SH.kakaoKey); res(true); } catch(_){ res(false); } };
+    s.onerror = () => res(false);
+    document.head.appendChild(s);
+  });
+  return kakaoReady;
+}
+if (SH.kakaoKey) kakao();
+$('#rShare').addEventListener('click', async () => {
+  const text = shareText(), url = shareUrl();
+  if (await kakao()){
+    try {
+      Kakao.Share.sendDefault({ objectType:'text', text:text.slice(0, 200),
+        link:{mobileWebUrl:url, webUrl:url}, buttonTitle:SH.button || '나도 주문하기' });
+      return;
+    } catch(_){}
+  }
+  if (navigator.share){ try { await navigator.share({title:SH.title || document.title, text, url}); } catch(_){} return; }
+  copyShare();
+});
+$('#rCopy').addEventListener('click', copyShare);
+
+/* ---------- 결과 수집 (settings.logUrl 이 있을 때만) ---------- */
+const SID = Math.random().toString(36).slice(2, 10);
+function logResult(){
+  if (!S.logUrl || !last) return;
+  const {sc, info} = last;
+  const w = innerWidth;
+  const row = {
+    time: new Date().toISOString(), sid: SID,
+    name: S.logName === false ? '' : (userName === T.guestName ? '' : userName),
+    kind: info.kind, drink: info.name, type: info.label,
+    neutral: sc.neutral, answers: answers.join(','),
+    device: w < 768 ? 'mobile' : (w < 1200 ? 'tablet' : 'desktop')
+  };
+  KEYS.forEach(k => row[k] = sc.cnt[k]);
+  try { fetch(S.logUrl, {method:'POST', mode:'no-cors', keepalive:true, headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(row)}); } catch(_){}
+}
 
 /* ---------- 시작 ---------- */
 go('home');

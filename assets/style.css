@@ -140,6 +140,7 @@ img{display:block}
 .chips{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .chips span{padding:7px 14px;border:1px solid var(--mute2);border-radius:999px;font-size:13px;color:#5A524A}
 [data-screen="main"] .fine{margin-top:14px}
+[data-screen="main"] .chips{margin-top:26px}
 
 /* ============ 01-1 닉네임 ============ */
 .navbar{display:flex;align-items:center;justify-content:space-between}
@@ -259,6 +260,14 @@ img{display:block}
 .r-game:not([href]) .r-game-go{display:none}
 .r-game:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .r-actions{display:flex;flex-direction:column;gap:10px}
+.r-share{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.r-share .btn{font-size:15px}
+.btn-kakao{background:#FEE500;color:#191600}
+.btn-kakao svg{width:18px;height:18px;fill:currentColor;stroke:none}
+.privacy{margin-bottom:8px}
+.toast{position:fixed;left:50%;bottom:calc(28px + var(--safe-b));z-index:60;transform:translate(-50%,12px);max-width:calc(100% - 40px);padding:12px 20px;border-radius:999px;white-space:nowrap;
+  background:rgba(30,27,24,.92);color:#F6EEDF;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease}
+.toast.on{opacity:1;transform:translate(-50%,0)}
 .r-foot{max-width:480px;margin:34px auto 0;padding:22px 26px 30px;border-top:1px solid var(--line);font-size:13px;line-height:1.65;color:var(--mute)}
 .r-sign{margin-top:14px;font-size:11px;letter-spacing:.3em;color:#A39889;font-weight:600}
 @keyframes spin{to{transform:rotate(360deg)}}
