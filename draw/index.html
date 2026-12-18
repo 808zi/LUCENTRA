@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LUCENTRA 플레이 보상</title>
+<meta name="theme-color" content="#0B0C12">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+/* 출애 폰트 : 상위 폴더의 assets/fonts/chulae.woff2 를 씁니다 */
+@font-face{font-family:'출애';src:url('../assets/fonts/chulae.woff2') format('woff2'),url('chulae.woff2') format('woff2');font-weight:100 900;font-display:swap}
+:root{
+  --night:#0B0C12; --cream:#F6F1E9; --gold:#B08A55; --gold-n:#C9A877; --gold-l:#E2C38C; --butter:#F2DDB4; --ink:#EDE6DA; --mute:#B5AC9E; --mute2:#7E776C;
+  --sans:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  --display:'출애','Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo',sans-serif;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%;background:var(--night);color:var(--ink);font-family:var(--sans);letter-spacing:-.02em;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{overflow-x:hidden;background:radial-gradient(ellipse 90% 60% at 50% 52%,#2A1F14 0%,#14131A 55%,#0B0C12 100%) fixed;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;letter-spacing:inherit;border:0;background:none;padding:0;cursor:pointer}
+p,h1,h2{margin:0}
+[hidden]{display:none!important}
+
+.page{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:16px 22px calc(20px + var(--safe-b));max-width:1180px;margin:0 auto}
+.orn{display:block;width:min(100%,640px);height:40px}
+.orn svg{display:block;width:100%;height:40px;overflow:visible}
+
+.head{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:4px}
+.logo{width:min(160px,38vw);height:auto}
+.eyebrow{margin-top:2px;font-size:11px;letter-spacing:.38em;font-weight:700;color:var(--gold-n)}
+h1{margin-top:8px;font-family:var(--display);font-weight:700;font-size:clamp(30px,8vw,46px);line-height:1.2;color:#F6E3BF;white-space:pre-line}
+.lead{margin-top:8px;font-size:15px;line-height:1.65;color:var(--mute);white-space:pre-line}
+
+/* 남은 코스터 */
+.stock{margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 22px 13px;border:1px solid #3A3226;border-radius:20px;background:rgba(20,19,26,.6)}
+.stock-top{display:flex;align-items:baseline;gap:10px;font-size:13px;color:var(--mute)}
+.stock-top b{font-family:var(--display);font-size:34px;line-height:1;color:var(--butter);font-weight:700}
+.stock-top .of{font-size:15px;color:var(--mute2)}
+.dots{display:flex;gap:7px}
+.dots i{width:14px;height:14px;border-radius:50%;border:1px solid var(--gold-n);background:radial-gradient(circle at 35% 35%,#FFF3D4,#E2C38C 55%,#B08A55);transition:background .4s,opacity .4s,transform .4s}
+.dots i.off{background:transparent;opacity:.35;transform:scale(.8)}
+.sync{font-size:11px;color:var(--mute2)}
+
+/* 가챠 기계 */
+.machine{position:relative;margin-top:16px;width:clamp(210px,min(74vw,(100dvh - 500px) * .75),400px);aspect-ratio:300/400}
+.machine > svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.machine .halo{position:absolute;left:50%;top:36%;width:130%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,206,140,.2) 0%,rgba(255,206,140,0) 60%);pointer-events:none}
+.cp{transform-box:fill-box;transform-origin:center;transition:opacity .3s ease}
+.machine.shake .cp{animation:tumble .95s cubic-bezier(.4,0,.3,1)}
+@keyframes tumble{0%,100%{transform:none}
+  18%{transform:translate(calc(var(--dx) * 1px),calc(var(--dy) * -1px)) rotate(calc(var(--r) * 1deg))}
+  38%{transform:translate(calc(var(--dx) * -.7px),calc(var(--dy) * -.25px)) rotate(calc(var(--r) * -.6deg))}
+  58%{transform:translate(calc(var(--dx) * .4px),calc(var(--dy) * -.55px)) rotate(calc(var(--r) * .35deg))}
+  78%{transform:translate(calc(var(--dx) * -.15px),calc(var(--dy) * -.1px)) rotate(calc(var(--r) * -.15deg))}}
+.cp.gone{opacity:0}
+.knob{position:absolute;left:63.33%;top:80.5%;width:21%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;z-index:2}
+.knob svg{display:block;width:100%;height:100%;transition:transform 1.1s cubic-bezier(.5,0,.3,1);filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+.knob.turn svg{transform:rotate(360deg)}
+.knob:disabled{cursor:default}
+@media (hover:hover){.knob:not(:disabled):hover svg{filter:drop-shadow(0 6px 8px rgba(0,0,0,.5)) brightness(1.08)}}
+.knob:focus-visible{outline:2px solid var(--gold-l);outline-offset:4px}
+.knob-hint{position:absolute;left:63.33%;top:90.6%;transform:translateX(-50%);font-size:clamp(9px,2.4vw,11px);letter-spacing:.32em;font-weight:700;color:var(--gold-n);white-space:nowrap;animation:breathe 2.6s ease-in-out infinite;pointer-events:none}
+@keyframes breathe{50%{opacity:.45}}
+.machine.busy .knob-hint{visibility:hidden}
+.drop{position:absolute;left:29.7%;top:83%;width:12%;aspect-ratio:1;transform:translate(-50%,-50%) scale(0);opacity:0;pointer-events:none}
+.drop svg{width:100%;height:100%;display:block}
+.machine.dropped .drop{animation:drop .6s cubic-bezier(.3,1.5,.5,1) forwards}
+@keyframes drop{0%{transform:translate(-50%,-140%) scale(.6);opacity:0}40%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.hint{margin-top:10px;font-size:14px;color:var(--mute);text-align:center;min-height:22px}
+.hint.err{color:#F0A38E}
+
+/* 소진 */
+.soldout{margin-top:24px;width:min(100%,460px);padding:30px 26px;border-radius:24px;background:#F6F1E9;color:#3E3832;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.soldout svg{width:110px;height:auto}
+.soldout h2{font-family:var(--display);font-size:28px;font-weight:700;color:#4A433C;line-height:1.3;white-space:pre-line}
+.soldout p{font-size:15px;line-height:1.7;color:#6E655B;white-space:pre-line}
+.foot{margin-top:auto;padding-top:18px;font-size:10px;letter-spacing:.3em;color:#5E574C;font-weight:600}
+
+/* 캡슐 열기 */
+.open{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;background:rgba(11,12,18,.8);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fadeIn .35s ease both}
+@keyframes fadeIn{from{opacity:0}}
+.capsule{position:relative;width:min(62vw,46vh,300px);aspect-ratio:1;animation:capIn .7s cubic-bezier(.3,1.4,.5,1) both;cursor:pointer;outline:none}
+@keyframes capIn{from{transform:translateY(30vh) scale(.3) rotate(-40deg);opacity:0}}
+.capsule.idle{animation:wobble 1.6s ease-in-out infinite}
+@keyframes wobble{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-6px)}}
+.capsule svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.capsule .top,.capsule .bot{transition:transform .6s cubic-bezier(.3,1.2,.5,1),opacity .6s ease .15s;transform-box:view-box;transform-origin:100px 100px}
+.capsule.pop{animation:none}
+.capsule.pop .top{transform:translate(-18px,-70px) rotate(-28deg);opacity:0}
+.capsule.pop .bot{transform:translate(14px,60px) rotate(16deg);opacity:0}
+.burst{position:absolute;left:50%;top:50%;width:170%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.2);opacity:0;pointer-events:none;
+  background:conic-gradient(rgba(255,230,170,0) 0 6deg,rgba(255,230,170,.55) 6deg 12deg,rgba(255,230,170,0) 12deg 30deg,rgba(255,230,170,.55) 30deg 36deg,rgba(255,230,170,0) 36deg 60deg,rgba(255,230,170,.55) 60deg 66deg,rgba(255,230,170,0) 66deg 90deg,rgba(255,230,170,.55) 90deg 96deg,rgba(255,230,170,0) 96deg 120deg,rgba(255,230,170,.55) 120deg 126deg,rgba(255,230,170,0) 126deg 150deg,rgba(255,230,170,.55) 150deg 156deg,rgba(255,230,170,0) 156deg 180deg,rgba(255,230,170,.55) 180deg 186deg,rgba(255,230,170,0) 186deg 210deg,rgba(255,230,170,.55) 210deg 216deg,rgba(255,230,170,0) 216deg 240deg,rgba(255,230,170,.55) 240deg 246deg,rgba(255,230,170,0) 246deg 270deg,rgba(255,230,170,.55) 270deg 276deg,rgba(255,230,170,0) 276deg 300deg,rgba(255,230,170,.55) 300deg 306deg,rgba(255,230,170,0) 306deg 330deg,rgba(255,230,170,.55) 330deg 336deg,rgba(255,230,170,0) 336deg);border-radius:50%;
+  -webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%)}
+.capsule.pop .burst{animation:burst .9s ease-out forwards}
+@keyframes burst{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(0)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.15) rotate(40deg)}}
+.open-hint{font-size:15px;color:#E2CFA9;letter-spacing:.02em;animation:breathe 2.6s ease-in-out infinite}
+
+/* 결과 */
+.card{position:relative;width:min(100%,420px);border-radius:26px;background:var(--cream);color:#3E3832;padding:30px 26px 22px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;animation:pop .5s cubic-bezier(.2,1.3,.4,1) both;overflow:hidden}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.card .eyebrow{color:var(--gold);margin-top:0}
+.card .art{width:160px;height:150px;margin:4px 0 2px}
+.card .art svg{width:100%;height:100%}
+.card h2{font-family:var(--display);font-size:34px;line-height:1.2;font-weight:700;color:#3A2E22}
+.card p{font-size:15px;line-height:1.7;color:#6E655B;white-space:pre-line}
+.card .btn{margin-top:12px;width:100%;min-height:56px;border-radius:999px;background:#2E2924;color:#F6E3BF;font-size:17px;font-weight:700;transition:transform .25s,box-shadow .25s}
+@media (hover:hover){.card .btn:hover{transform:translateY(-2px);box-shadow:0 14px 26px -14px rgba(46,41,36,.6)}}
+.card.win{background:linear-gradient(180deg,#FFF8EA,#F6E8CC)}
+.spark{position:absolute;inset:0;pointer-events:none}
+
+/* 관리자 */
+.admin{margin-top:14px;width:min(100%,460px);padding:14px;border:1px dashed #4A4032;border-radius:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--mute)}
+.admin input{width:84px;padding:9px 10px;border-radius:10px;border:1px solid #4A4032;background:#14131A;color:var(--ink);font:inherit;user-select:auto;-webkit-user-select:auto}
+.admin button{padding:9px 14px;border-radius:10px;background:var(--butter);color:#1A1610;font-weight:700}
+
+/* 태블릿 가로 */
+@media (min-width:900px) and (orientation:landscape){
+  .page{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr auto;column-gap:64px;align-items:center;padding:16px 56px 24px}
+  .orn{grid-column:1/-1;justify-self:center}
+  .side{grid-row:2;display:flex;flex-direction:column;align-items:center}
+  .machine,.soldout{grid-row:2;grid-column:2;margin-top:0}
+  .machine{width:min(36vw,(100dvh - 120px) * .75,440px)}
+  .soldout{width:min(40vw,460px)}
+  .foot{grid-column:1/-1;justify-self:center}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main class="page">
+  <span class="orn" id="orn"></span>
+
+  <div class="side">
+    <div class="head">
+      <img class="logo" src="../assets/logo-game.png" alt="LUCENTRA" onerror="this.hidden=true">
+      <p class="eyebrow">PLAYTEST REWARD</p>
+      <h1 id="tTitle"></h1>
+      <p class="lead" id="tLead"></p>
+    </div>
+    <div class="stock">
+      <p class="stock-top"><span id="tStock"></span><b id="left">–</b><span class="of" id="of"></span></p>
+      <div class="dots" id="dots"></div>
+      <p class="sync" id="sync"></p>
+    </div>
+    <p class="hint" id="hint"></p>
+    <div class="admin" id="admin" hidden>
+      <span>남은 코스터</span><input id="aLeft" type="number" min="0" max="99" inputmode="numeric">
+      <input id="aPin" type="password" placeholder="PIN" inputmode="numeric">
+      <button type="button" id="aSet">맞추기</button>
+    </div>
+  </div>
+
+  <div class="machine" id="machine">
+    <div class="halo"></div>
+    <svg id="machineSvg" viewBox="0 0 300 400" aria-hidden="true"></svg>
+    <div class="drop" id="drop"></div>
+    <button type="button" class="knob" id="knob" aria-label="손잡이 돌리기"></button>
+    <span class="knob-hint" id="tKnob"></span>
+  </div>
+
+  <div class="soldout" id="soldout" hidden>
+    <svg viewBox="0 0 120 90" aria-hidden="true"><ellipse cx="60" cy="80" rx="40" ry="5" fill="#E2D8C8"/><path d="M22 34h76l-6 40a8 8 0 0 1-8 6H36a8 8 0 0 1-8-6Z" fill="#FFFFFF" stroke="#B08A55" stroke-width="2"/><path d="M98 42h6a9 9 0 0 1 0 18h-8" fill="none" stroke="#B08A55" stroke-width="2"/><path d="M30 34c4-8 12-8 16 0M54 34c4-8 12-8 16 0M78 34c3-6 9-6 12 0" fill="#F2DDB4" stroke="#B08A55" stroke-width="1.6"/><path d="M48 10c-4 6 4 8 0 14M60 6c-4 6 4 8 0 14M72 10c-4 6 4 8 0 14" fill="none" stroke="#C9A877" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <h2 id="tSoldTitle"></h2>
+    <p id="tSoldDesc"></p>
+  </div>
+
+  <p class="foot">LUCENTRA · RE:CODE LAB</p>
+</main>
+
+<div class="open" id="open" hidden>
+  <div class="capsule" id="capsule" role="button" tabindex="0" aria-label="캡슐 열기"></div>
+  <p class="open-hint" id="tOpen"></p>
+  <div class="card" id="card" hidden>
+    <canvas class="spark" id="spark"></canvas>
+    <p class="eyebrow" id="rEyebrow"></p>
+    <div class="art" id="rArt"></div>
+    <h2 id="rTitle"></h2>
+    <p id="rDesc"></p>
+    <button type="button" class="btn" id="rNext"></button>
+  </div>
+</div>
+
+<!-- 공용 그라데이션 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="capShade" cx=".35" cy=".3" r=".85"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#2A1A10" stop-opacity=".38"/></radialGradient>
+</defs></svg>
+
+<script>
+/* =====================================================================
+   설정 · 문구
+   ===================================================================== */
+const CONFIG = {
+  url: 'https://script.google.com/macros/s/AKfycbzQORxqGfUtmqnkD9-zwLgDegOZ30h0JSdDvXMVwbefuyYdmA8rT0Ogkb9su2frtAS0NA/exec',
+  daily: 10,      // 하루에 나눠 줄 코스터 개수 (서버를 쓰면 apps-script.gs 의 DAILY 값이 기준)
+  rate: 0.5,      // 코스터 당첨 확률 (서버를 쓰면 apps-script.gs 의 RATE 값이 기준)
+  sound: true     // 효과음
+};
+const TEXT = {
+  title: '플레이 보상',
+  lead: 'LUCENTRA 플레이를 마치셨나요?\n손잡이를 돌려 캡슐을 뽑아 주세요.',
+  stock: '오늘 남은 코스터',
+  knob: 'TURN',
+  open: '캡슐을 눌러 열어 주세요',
+  winEyebrow: 'CONGRATULATIONS',
+  winTitle: '아크릴 코스터 당첨',
+  winDesc: 'LUCENTRA 아크릴 코스터를 드립니다.\n게임 플레이 테스트를 함께해 주셔서 감사합니다.',
+  snackEyebrow: 'SWEET BREAK',
+  snackTitle: '간식 당첨',
+  snackDesc: '긴 탐험 끝에 달콤한 간식 한 입!\n게임 플레이 테스트를 함께해 주셔서 감사합니다.',
+  next: '닫기',
+  soldTitle: '오늘의 코스터가\n모두 소진되었습니다',
+  soldDesc: '찾아 주셔서 감사합니다.\n지금부터는 간식을 준비해 드립니다.',
+  error: '연결이 불안정합니다. 잠시 후 다시 돌려 주세요.',
+  synced: '',
+  local: '이 기기에서만 개수를 체크합니다'
+};
+
+/* ===================================================================== */
+(function(){
+'use strict';
+const $ = s => document.querySelector(s);
+const SERVER = !!CONFIG.url;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let left = null, busy = false;
+
+/* 문구 */
+$('#tTitle').textContent = TEXT.title; $('#tLead').textContent = TEXT.lead;
+$('#tStock').textContent = TEXT.stock; $('#tKnob').textContent = TEXT.knob; $('#tOpen').textContent = TEXT.open;
+$('#tSoldTitle').textContent = TEXT.soldTitle; $('#tSoldDesc').textContent = TEXT.soldDesc;
+$('#rNext').textContent = TEXT.next;
+$('#sync').textContent = SERVER ? TEXT.synced : TEXT.local;
+
+/* 해 장식 */
+(function(){
+  const W = 354, cx = W/2, cy = 20, L = cx - 26; let rays = '';
+  for (let i = 0; i < 16; i++){ const a = i/16*Math.PI*2, r1 = i%2 ? 11 : 15;
+    rays += `M${(cx+Math.cos(a)*7.5).toFixed(2)} ${(cy+Math.sin(a)*7.5).toFixed(2)}L${(cx+Math.cos(a)*r1).toFixed(2)} ${(cy+Math.sin(a)*r1).toFixed(2)}`; }
+  $('#orn').innerHTML = `<svg viewBox="0 0 ${W} 40" preserveAspectRatio="xMidYMid meet" aria-hidden="true">`+
+    `<path d="M0 20H${L-14}M${W-L+14} 20H${W}" stroke="#6E5E48"/>`+
+    `<path d="M${L-10} 20l4-3 4 3-4 3zM${W-L+2} 20l4-3 4 3-4 3z" fill="none" stroke="#C9A877"/>`+
+    `<circle cx="${cx-21}" cy="20" r="1.4" fill="#C9A877"/><circle cx="${cx+21}" cy="20" r="1.4" fill="#C9A877"/>`+
+    `<g><circle cx="${cx}" cy="${cy}" r="17.5" fill="none" stroke="#C9A877" stroke-width=".8" stroke-dasharray="1.5 3.2"/><animateTransform attributeName="transform" type="rotate" from="360 ${cx} ${cy}" to="0 ${cx} ${cy}" dur="40s" repeatCount="indefinite"/></g>`+
+    `<g><path d="${rays}" stroke="#C9A877" stroke-linecap="round"/><animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy}" to="360 ${cx} ${cy}" dur="24s" repeatCount="indefinite"/></g>`+
+    `<circle cx="${cx}" cy="${cy}" r="5.2" fill="#F2D6A2"/><circle cx="${cx}" cy="${cy}" r="2.2" fill="#FFF8EA" opacity=".7"/></svg>`;
+})();
+
+/* 캡슐 색 : 마음 레시피 음료 색 */
+const CAPS = ['#7FB0E6','#A9C4F2','#8E9BE0','#B9DCEB','#E2C38C','#C7B4EE'];
+const shade = (hex, k) => { const v = parseInt(hex.slice(1), 16); const r = v>>16, g = v>>8&255, b = v&255;
+  const f = c => Math.round(k < 0 ? c*(1+k) : c+(255-c)*k); return `rgb(${f(r)},${f(g)},${f(b)})`; };
+let uid = 0;
+function starInner(col){ // 별빛 캡슐 (반지름 50, 중심 0,0)
+  const id = 'sc' + (uid++);
+  const stars = [[-18,-16,2.2],[14,-24,1.6],[22,8,2],[-26,14,1.4],[2,22,1.8],[-6,-30,1.2],[30,-8,1.2],[-34,-4,1.6]];
+  return `<defs><radialGradient id="${id}n" cx=".4" cy=".35" r=".9"><stop offset="0" stop-color="${shade(col,.15)}" stop-opacity=".8"/><stop offset=".7" stop-color="${shade(col,-.45)}" stop-opacity=".85"/><stop offset="1" stop-color="#0B1430" stop-opacity=".9"/></radialGradient>
+      <radialGradient id="${id}c"><stop offset="0" stop-color="#FFF1D0" stop-opacity=".9"/><stop offset="1" stop-color="#FFF1D0" stop-opacity="0"/></radialGradient></defs>
+    <circle r="50" fill="url(#${id}n)"/><circle r="18" fill="url(#${id}c)"/>
+    ${stars.map(([x,y,k]) => `<path d="M${x} ${y-k*2.4}L${x+k*.6} ${y-k*.6}L${x+k*2.4} ${y}L${x+k*.6} ${y+k*.6}L${x} ${y+k*2.4}L${x-k*.6} ${y+k*.6}L${x-k*2.4} ${y}L${x-k*.6} ${y-k*.6}Z" fill="#FFF3D4"/>`).join('')}
+    <circle r="49.2" fill="none" stroke="#C9DAFF" stroke-opacity=".7" stroke-width="1.4"/>
+    <path d="M-34 -30A44 44 0 0 1 -10 -44" stroke="#fff" stroke-width="4.5" stroke-linecap="round" fill="none" opacity=".7"/>`;
+}
+const SEAM = `<path d="M-50 0Q0 6 50 0" stroke="#E2C38C" stroke-opacity=".8" stroke-width="1.6" fill="none"/>`;
+function capsuleSVG(col, r){ // 작은 캡슐
+  return `<g transform="translate(${r.x} ${r.y}) rotate(${r.a}) scale(${(r.s/50).toFixed(3)})">${starInner(col)}${SEAM}</g>`;
+}
+
+/* 가챠 기계 */
+const PILE = []; // 캡슐 하나하나
+(function(){
+  const CX = 150, CY = 142, R = 104;
+  const rnd = i => { const x = Math.sin(i*127.1 + 11.7)*43758.5453; return x - Math.floor(x); };
+  // 아래부터 한 줄씩 쌓기
+  const rows = [[224,17],[196,17],[169,16.5],[143,16],[119,15]];
+  let k = 0;
+  rows.forEach(([y, s], ri) => {
+    const hc = Math.sqrt(R*R - (y - CY)*(y - CY)) - s - 3;
+    const lim = ri >= 3 ? hc * (ri === 3 ? .78 : .45) : hc;          // 위쪽은 봉긋하게
+    const step = s*2 - 1, off = ri % 2 ? step/2 : 0;
+    for (let x = CX - lim + (off % step); x <= CX + lim + .1; x += step){
+      const j = rnd(k+3);
+      PILE.push({x:x + (j - .5)*4, y:y + (rnd(k+9) - .5)*4, s:s*(.94 + rnd(k)*.1), a:Math.round(rnd(k+5)*360), row:ri, col:CAPS[k % CAPS.length], i:k});
+      k++;
+    }
+  });
+  // 바닥 쪽이 먼저(뒤에) 그려지도록 위 → 아래 순서로
+  PILE.sort((a, b) => a.y - b.y);
+  const caps = PILE.map(p => {
+    const lift = 3 + p.row*2.2 + rnd(p.i+21)*3;                                   // 위에 있을수록 더 튐
+    const st = `--dx:${((rnd(p.i+31) - .5)*8).toFixed(1)};--dy:${lift.toFixed(1)};--r:${((rnd(p.i+41) - .5)*70).toFixed(0)};animation-delay:${(rnd(p.i+51)*.18).toFixed(2)}s`;
+    return `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><g class="cp" data-i="${p.i}" style="${st}">${capsuleSVG(p.col, {x:0, y:0, s:p.s, a:p.a})}</g></g>`;
+  }).join('');
+  // 배출될 캡슐 = 맨 아래 가운데
+  const bottom = PILE.filter(p => p.row === 0).sort((a, b) => Math.abs(a.x - CX) - Math.abs(b.x - CX))[0];
+  window.__dropIdx = bottom ? bottom.i : 0;
+
+  const sunRays = (cx, cy, r0, r1, r2, n) => Array.from({length:n}, (_, i) => { const a = i/n*Math.PI*2, r = i%2 ? r1 : r2; return `M${(cx+Math.cos(a)*r0).toFixed(1)} ${(cy+Math.sin(a)*r0).toFixed(1)}L${(cx+Math.cos(a)*r).toFixed(1)} ${(cy+Math.sin(a)*r).toFixed(1)}`; }).join('');
+  $('#machineSvg').innerHTML = `
+  <defs>
+    <linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#7A5A2E"/><stop offset=".3" stop-color="#E9CC8E"/><stop offset=".48" stop-color="#FFF0C8"/><stop offset=".7" stop-color="#C9A26A"/><stop offset="1" stop-color="#6E4E26"/></linearGradient>
+    <linearGradient id="goldV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0C8"/><stop offset=".5" stop-color="#C9A26A"/><stop offset="1" stop-color="#7A5A2E"/></linearGradient>
+    <linearGradient id="enamel" x1="0" x2="1"><stop offset="0" stop-color="#0E1424"/><stop offset=".28" stop-color="#1E2E50"/><stop offset=".42" stop-color="#2C4270"/><stop offset=".6" stop-color="#1A2846"/><stop offset="1" stop-color="#0B101C"/></linearGradient>
+    <linearGradient id="enamelV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+    <radialGradient id="globeIn" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="#1A1F2E" stop-opacity=".35"/><stop offset=".8" stop-color="#0B0E18" stop-opacity=".6"/><stop offset="1" stop-color="#05070C" stop-opacity=".85"/></radialGradient>
+    <radialGradient id="globeWarm" cx=".5" cy=".8" r=".55"><stop offset="0" stop-color="#FFD9A0" stop-opacity=".28"/><stop offset="1" stop-color="#FFD9A0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="edge" cx=".5" cy=".5" r=".5"><stop offset=".86" stop-color="#C9DAFF" stop-opacity="0"/><stop offset=".97" stop-color="#E6EEFF" stop-opacity=".28"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".5"/></radialGradient>
+    <linearGradient id="hl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <clipPath id="globeClip"><circle cx="${CX}" cy="${CY}" r="${R - 1}"/></clipPath>
+  </defs>
+  <ellipse cx="150" cy="396" rx="122" ry="7" fill="#000" opacity=".45"/>
+
+  <!-- 받침 -->
+  <path d="M74 262H226Q236 262 238 272L256 368Q258 380 246 380H54Q42 380 44 368L62 272Q64 262 74 262Z" fill="url(#enamel)" stroke="#070A12" stroke-width="1.2"/>
+  <path d="M74 262H226Q236 262 238 272L256 368Q258 380 246 380H54Q42 380 44 368L62 272Q64 262 74 262Z" fill="url(#enamelV)"/>
+  <path d="M78 270H222Q229 270 230 277L246 362Q247 371 238 371H62Q53 371 54 362L70 277Q71 270 78 270Z" fill="none" stroke="#C9A877" stroke-width=".9" opacity=".8"/>
+  <path d="M82 275H218" stroke="#FFF0C8" stroke-width=".6" opacity=".35"/>
+  <rect x="36" y="378" width="228" height="12" rx="6" fill="url(#goldV)" stroke="#6E4E26" stroke-width=".8"/>
+  <path d="M42 380H258" stroke="#FFF6DA" stroke-width=".8" opacity=".7"/>
+
+  <!-- 배출구 -->
+  <path d="M66 352V318Q66 298 89 298Q112 298 112 318V352Z" fill="url(#gold)" stroke="#5A4426"/>
+  <path d="M71 349V319Q71 303 89 303Q107 303 107 319V349Z" fill="#05070C"/>
+  <path d="M71 349V319Q71 303 89 303Q107 303 107 319V349Z" fill="url(#globeWarm)" opacity=".6"/>
+  <path d="M72 306Q89 300 106 306L104 322Q89 317 74 322Z" fill="url(#gold)" opacity=".85" stroke="#5A4426" stroke-width=".6"/>
+  <path d="M64 352H114" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- 손잡이 판 -->
+  <circle cx="190" cy="322" r="40" fill="url(#gold)" stroke="#5A4426"/>
+  <circle cx="190" cy="322" r="35" fill="#0D1220" stroke="#6E4E26" stroke-width=".8"/>
+  <path d="${sunRays(190, 322, 36.5, 38, 39.5, 32)}" stroke="#5A4426" stroke-width=".8"/>
+
+  <!-- 목 -->
+  <path d="M92 240Q150 252 208 240L214 262H86Z" fill="url(#gold)" stroke="#5A4426"/>
+  <ellipse cx="150" cy="242" rx="62" ry="9" fill="url(#goldV)" stroke="#5A4426" stroke-width=".8"/>
+  <path d="M90 254H210" stroke="#FFF0C8" stroke-width=".7" opacity=".6"/>
+
+  <!-- 유리 돔 -->
+  <circle cx="${CX}" cy="${CY}" r="${R}" fill="url(#globeIn)"/>
+  <circle cx="${CX}" cy="${CY}" r="${R}" fill="url(#globeWarm)"/>
+  <g clip-path="url(#globeClip)">
+    <ellipse cx="150" cy="240" rx="90" ry="22" fill="#000" opacity=".35"/>
+    <g class="caps">${caps}</g>
+  </g>
+  <circle cx="${CX}" cy="${CY}" r="${R}" fill="url(#edge)"/>
+  <path d="M70 92A92 92 0 0 1 122 50" fill="none" stroke="url(#hl)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M62 116A92 92 0 0 1 65 106" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".35"/>
+  <path d="M204 64q14 10 22 26l-8 4q-7-14-20-23Z" fill="#fff" opacity=".16"/>
+  <path d="M228 170A82 82 0 0 1 200 220" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".18"/>
+  <circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="#E6EEFF" stroke-opacity=".35" stroke-width="1.2"/>
+
+  <!-- 뚜껑 -->
+  <path d="M96 52Q100 26 150 22Q200 26 204 52Z" fill="url(#gold)" stroke="#5A4426"/>
+  <path d="M110 40Q150 30 190 40" stroke="#FFF6DA" stroke-width="1.2" fill="none" opacity=".6"/>
+  <rect x="88" y="48" width="124" height="10" rx="5" fill="url(#goldV)" stroke="#5A4426" stroke-width=".8"/>
+  <rect x="146" y="12" width="8" height="12" rx="2" fill="url(#gold)" stroke="#5A4426" stroke-width=".6"/>
+  <circle cx="150" cy="9" r="5.5" fill="#FFF3D4" stroke="#B08A55" stroke-width=".8"/>
+  <path d="${sunRays(150, 9, 7.5, 10, 12.5, 12)}" stroke="#E2C38C" stroke-width="1.1" stroke-linecap="round"/>`;
+
+  $('#knob').innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <defs><radialGradient id="kg" cx=".38" cy=".3"><stop offset="0" stop-color="#FFF6DA"/><stop offset=".5" stop-color="#E2C38C"/><stop offset="1" stop-color="#7A5A2E"/></radialGradient>
+      <linearGradient id="kb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A4E78"/><stop offset="1" stop-color="#141C30"/></linearGradient></defs>
+    <circle cx="50" cy="50" r="44" fill="url(#kg)" stroke="#5A4426" stroke-width="1.5"/>
+    <circle cx="50" cy="50" r="35" fill="none" stroke="#8C6A3A" stroke-dasharray="1.5 3"/>
+    <rect x="10" y="40" width="80" height="20" rx="10" fill="url(#kb)" stroke="#0A0F1C"/>
+    <rect x="16" y="44" width="68" height="4" rx="2" fill="#6F8AC0" opacity=".6"/>
+    <circle cx="50" cy="50" r="8" fill="#FFF3D4" stroke="#8C6A3A"/><circle cx="50" cy="50" r="3" fill="#C9A877"/></svg>`;
+})();
+
+/* 큰 캡슐 (위아래로 갈라짐) */
+function bigCapsule(col){
+  const inner = starInner(col);
+  return `<div class="burst"></div><svg viewBox="0 0 200 200" aria-hidden="true">
+    <defs><clipPath id="ct"><rect x="-60" y="-60" width="120" height="60"/></clipPath><clipPath id="cb"><rect x="-60" y="0" width="120" height="60"/></clipPath></defs>
+    <ellipse cx="100" cy="186" rx="56" ry="7" fill="#000" opacity=".35"/>
+    <g class="bot"><g transform="translate(100 100) scale(1.52)"><g clip-path="url(#cb)">${inner}</g>${SEAM}</g></g>
+    <g class="top"><g transform="translate(100 100) scale(1.52)"><g clip-path="url(#ct)">${inner}</g></g></g>
+  </svg>`;
+}
+
+/* 결과 그림 */
+const coasterRays = Array.from({length:16}, (_, i) => { const a = i/16*Math.PI*2, r1 = i%2 ? 24 : 32; return `<path d="M${(80+Math.cos(a)*15).toFixed(1)} ${(72+Math.sin(a)*15).toFixed(1)}L${(80+Math.cos(a)*r1).toFixed(1)} ${(72+Math.sin(a)*r1).toFixed(1)}"/>`; }).join('');
+const ART = {
+  coaster: `<svg viewBox="0 0 160 150"><defs><radialGradient id="cg" cx=".38" cy=".32"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset=".6" stop-color="#EAF2F6" stop-opacity=".75"/><stop offset="1" stop-color="#C9DCE6" stop-opacity=".7"/></radialGradient></defs>
+    <ellipse cx="80" cy="132" rx="48" ry="7" fill="#E2D2B4" opacity=".7"/>
+    <circle cx="80" cy="72" r="56" fill="url(#cg)" stroke="#B08A55" stroke-width="2"/><circle cx="80" cy="72" r="47" fill="none" stroke="#C9A877" stroke-dasharray="2 4"/>
+    <g stroke="#B08A55" stroke-width="2" stroke-linecap="round">${coasterRays}</g>
+    <circle cx="80" cy="72" r="11" fill="#F2D6A2" stroke="#B08A55" stroke-width="1.5"/><path d="M45 42a50 50 0 0 1 30-16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/></svg>`,
+  // 금박 포장 사탕
+  snack: `<svg viewBox="0 0 160 150"><defs>
+      <radialGradient id="cb1" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#F6F9FF"/><stop offset=".55" stop-color="#A3BEF0"/><stop offset="1" stop-color="#5D7CC6"/></radialGradient>
+      <linearGradient id="wr" x1="0" x2="1"><stop offset="0" stop-color="#9C7A48"/><stop offset=".5" stop-color="#F6DEA8"/><stop offset="1" stop-color="#B08A55"/></linearGradient>
+      <clipPath id="cc"><ellipse cx="80" cy="72" rx="38" ry="31"/></clipPath></defs>
+    <ellipse cx="80" cy="128" rx="54" ry="7" fill="#E2D2B4" opacity=".7"/>
+    <path d="M46 72L14 44Q20 58 10 72Q20 86 14 100Z" fill="url(#wr)" stroke="#8C6A3A" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M114 72L146 44Q140 58 150 72Q140 86 146 100Z" fill="url(#wr)" stroke="#8C6A3A" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M40 72L18 54M40 72L16 72M40 72L18 90M120 72L142 54M120 72L144 72M120 72L142 90" stroke="#8C6A3A" stroke-width=".9" opacity=".6"/>
+    <rect x="38" y="62" width="10" height="20" rx="4" fill="url(#wr)" stroke="#8C6A3A"/><rect x="112" y="62" width="10" height="20" rx="4" fill="url(#wr)" stroke="#8C6A3A"/>
+    <ellipse cx="80" cy="72" rx="38" ry="31" fill="url(#cb1)"/>
+    <g clip-path="url(#cc)" opacity=".75"><path d="M40 48l16-8 34 64-16 8ZM70 40l14-6 34 64-14 6Z" fill="#FFFFFF"/></g>
+    <ellipse cx="80" cy="72" rx="38" ry="31" fill="none" stroke="#4A63A8" stroke-width="1.4"/>
+    <path d="M58 54a26 22 0 0 1 18-10" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".9"/>
+    <circle cx="96" cy="88" r="2.4" fill="#fff" opacity=".7"/></svg>`
+};
+
+/* 효과음 */
+let actx = null;
+function ac(){ if (!CONFIG.sound) return null; if (!actx){ const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; actx = new A(); } if (actx.state === 'suspended') actx.resume(); return actx; }
+function tone(f, t, dur, vol, type, f2){ const o = actx.createOscillator(), g = actx.createGain(); o.type = type || 'sine';
+  o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur*.6);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur + .02); }
+function ratchet(){ if (!ac()) return; const t = actx.currentTime; for (let i = 0; i < 6; i++) tone(1400, t + i*.16 + Math.random()*.02, .05, .07, 'triangle', 500); }
+function thunk(){ if (!ac()) return; const t = actx.currentTime; tone(220, t, .25, .16, 'sine', 90); tone(900, t, .06, .05, 'triangle', 300); tone(160, t + .16, .18, .08, 'sine', 80); }
+function popSnd(){ if (!ac()) return; tone(600, actx.currentTime, .12, .12, 'sine', 1600); }
+function chime(win){ if (!ac()) return; const t = actx.currentTime + .05;
+  (win ? [1568, 1976, 2349, 3136] : [1319, 1568, 1976]).forEach((f, i) => tone(f, t + i*.11, 1.1, .07)); }
+
+/* 남은 개수 */
+function render(){
+  const total = CONFIG.daily;
+  $('#left').textContent = left == null ? '–' : left; $('#of').textContent = `/ ${total}`;
+  $('#dots').innerHTML = Array.from({length:total}, (_, i) => `<i class="${left != null && i < left ? '' : 'off'}"></i>`).join('');
+  const out = left === 0;
+  $('#machine').hidden = out; $('#soldout').hidden = !out;
+}
+const today = () => new Date(Date.now() + 9*3600e3).toISOString().slice(0, 10);
+const KEY = () => 'coaster_' + today();
+function localLeft(){ try { const v = localStorage.getItem(KEY()); return v == null ? CONFIG.daily : +v; } catch(_){ return CONFIG.daily; } }
+async function api(body){
+  const r = await fetch(CONFIG.url + (body ? '' : '?action=status&t=' + Date.now()), body ? {method:'POST', body:JSON.stringify(body)} : {});
+  const j = await r.json(); if (j.error) throw new Error(j.error); return j;
+}
+function setHint(t, err){ $('#hint').textContent = t; $('#hint').classList.toggle('err', !!err); }
+async function refresh(){
+  if (busy) return;
+  try {
+    if (SERVER){ const j = await api(); left = j.remaining; if (j.daily) CONFIG.daily = j.daily; }
+    else left = localLeft();
+    setHint('');
+  } catch(_){ if (left == null) setHint(TEXT.error, true); }
+  render();
+}
+async function draw(){
+  if (SERVER) return api({action:'draw'});
+  let l = localLeft(); const win = l > 0 && Math.random() < CONFIG.rate;
+  if (win){ l--; try { localStorage.setItem(KEY(), l); } catch(_){} }
+  return {result: win ? 'coaster' : 'snack', remaining: l, daily: CONFIG.daily};
+}
+const wait = ms => new Promise(r => setTimeout(r, reduce ? 10 : ms));
+
+/* 뽑기 */
+let res = null, opened = false;
+$('#knob').addEventListener('click', async () => {
+  if (busy || left === 0) return;
+  busy = true; $('#knob').disabled = true; setHint(''); ac();
+  const m = $('#machine'), knob = $('#knob'); m.classList.add('busy');
+  const pending = draw().catch(() => null);
+  knob.classList.remove('turn'); void knob.offsetWidth; knob.classList.add('turn');
+  m.classList.remove('shake'); void m.offsetWidth; m.classList.add('shake'); ratchet();
+  await wait(1150);
+  res = await pending;
+  if (!res){ m.classList.remove('busy', 'shake'); knob.classList.remove('turn'); busy = false; knob.disabled = false; setHint(TEXT.error, true); return; }
+  const dp = PILE.find(p => p.i === window.__dropIdx), col = dp ? dp.col : CAPS[0];
+  $('#drop').innerHTML = `<svg viewBox="-20 -20 40 40">${capsuleSVG(col, {x:0, y:0, s:18, a:-25})}</svg>`;
+  const gone = document.querySelector(`.cp[data-i="${window.__dropIdx}"]`); if (gone) gone.classList.add('gone');
+  m.classList.remove('dropped'); void m.offsetWidth; m.classList.add('dropped'); thunk();
+  await wait(800);
+  const cap = $('#capsule'); cap.className = 'capsule'; cap.innerHTML = bigCapsule(col);
+  $('#card').hidden = true; $('#tOpen').hidden = false; cap.hidden = false; opened = false;
+  $('#open').hidden = false;
+  setTimeout(() => cap.classList.add('idle'), reduce ? 0 : 700);
+});
+
+async function openCap(){
+  const cap = $('#capsule');
+  if (opened || !res || !cap.classList.contains('idle')) return;
+  opened = true;
+  cap.classList.remove('idle'); cap.classList.add('pop'); $('#tOpen').hidden = true; popSnd();
+  await wait(650);
+  const win = res.result === 'coaster';
+  left = res.remaining; if (res.daily) CONFIG.daily = res.daily; render();
+  cap.hidden = true;
+  const card = $('#card'); card.classList.toggle('win', win);
+  $('#rEyebrow').textContent = win ? TEXT.winEyebrow : TEXT.snackEyebrow;
+  $('#rTitle').textContent = win ? TEXT.winTitle : TEXT.snackTitle;
+  $('#rDesc').textContent = win ? TEXT.winDesc : TEXT.snackDesc;
+  $('#rArt').innerHTML = win ? ART.coaster : ART.snack;
+  card.hidden = false; chime(win); sparkle(win);
+}
+$('#capsule').addEventListener('click', openCap);
+$('#capsule').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openCap(); } });
+$('#rNext').addEventListener('click', () => {
+  $('#open').hidden = true; stopSpark();
+  $('#machine').classList.remove('busy', 'shake', 'dropped'); $('#knob').classList.remove('turn');
+  document.querySelectorAll('.cp.gone').forEach(c => c.classList.remove('gone'));
+  res = null; opened = false; busy = false; $('#knob').disabled = false; refresh();
+});
+
+/* 반짝이 */
+let sparkRaf = 0;
+function sparkle(win){
+  const cv = $('#spark'), r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+  cv.width = r.width*d; cv.height = r.height*d; const x = cv.getContext('2d'); x.scale(d, d);
+  const cols = win ? ['#E2C38C','#F6DEA8','#B08A55','#FFFFFF'] : ['#A3BEF0','#F2DDB4','#E2C38C'];
+  const P = Array.from({length: win ? 46 : 20}, () => ({x:r.width/2, y:r.height*.3, vx:(Math.random()-.5)*7, vy:-Math.random()*6-2, s:Math.random()*5+3, a:Math.random()*6, c:cols[Math.floor(Math.random()*cols.length)], life:1}));
+  const step = () => { x.clearRect(0, 0, r.width, r.height); let alive = false;
+    P.forEach(p => { p.vy += .18; p.x += p.vx; p.y += p.vy; p.a += .1; p.life -= .009; if (p.life <= 0) return; alive = true;
+      x.save(); x.globalAlpha = Math.max(0, p.life); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c;
+      x.beginPath(); for (let k = 0; k < 4; k++){ const ang = k*Math.PI/2; x.lineTo(Math.cos(ang)*p.s, Math.sin(ang)*p.s); x.lineTo(Math.cos(ang+Math.PI/4)*p.s*.3, Math.sin(ang+Math.PI/4)*p.s*.3); } x.fill(); x.restore(); });
+    if (alive) sparkRaf = requestAnimationFrame(step); };
+  if (!reduce) step();
+}
+function stopSpark(){ cancelAnimationFrame(sparkRaf); const cv = $('#spark'); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); }
+
+/* 관리자 : 주소 끝에 ?admin 을 붙이면 남은 개수를 직접 맞출 수 있습니다 */
+if (/[?&]admin\b/.test(location.search)){
+  $('#admin').hidden = false;
+  $('#aSet').addEventListener('click', async () => {
+    const v = Math.max(0, Math.min(99, parseInt($('#aLeft').value, 10)));
+    if (isNaN(v)) return;
+    try {
+      if (SERVER){ const j = await api({action:'set', remaining:v, pin:$('#aPin').value}); left = j.remaining; }
+      else { localStorage.setItem(KEY(), v); left = v; }
+      render(); setHint(`남은 코스터를 ${left}개로 맞췄습니다.`);
+    } catch(e){ setHint(e.message === 'pin' ? 'PIN이 맞지 않습니다.' : TEXT.error, true); }
+  });
+}
+
+/* 시작 + 다른 기기 결과 반영 (15초마다) */
+refresh();
+if (SERVER) setInterval(refresh, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+})();
+</script>
+</body>
+</html>
