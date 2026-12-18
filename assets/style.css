@@ -2,7 +2,7 @@
    마음 레시피 — 스타일
    ===================================================================== */
 
-/* 출애 폰트 : fonts 폴더에 chulae.woff2 로 넣으면 적용됩니다 (없으면 프리텐다드로 보임) */
+/* 출애 폰트 */
 @font-face{font-family:'출애';src:url('fonts/chulae.woff2') format('woff2');font-weight:100 900;font-display:swap}
 
 :root{
@@ -22,6 +22,21 @@ button{cursor:pointer;background:none;border:0;padding:0}
 p,h1,h2,h3{margin:0}
 img{display:block}
 [hidden]{display:none!important}
+
+/* ---------- 스크롤바 (PC) ---------- */
+html{scrollbar-width:thin;scrollbar-color:#4A4032 #0B0C12}
+html:has(body.is-day){scrollbar-color:#CDBFA8 #F6F1E9}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#0B0C12}
+::-webkit-scrollbar-thumb{background:#4A4032;border-radius:999px;border:3px solid #0B0C12}
+::-webkit-scrollbar-thumb:hover{background:#C9A877}
+body.is-day::-webkit-scrollbar-track,body.is-day ::-webkit-scrollbar-track{background:#F6F1E9}
+html:has(body.is-day)::-webkit-scrollbar-track{background:#F6F1E9}
+html:has(body.is-day)::-webkit-scrollbar-thumb{background:#CDBFA8;border-color:#F6F1E9}
+html:has(body.is-day)::-webkit-scrollbar-thumb:hover{background:#B08A55}
+.modal-card{scrollbar-color:#CDBFA8 transparent}
+.modal-card::-webkit-scrollbar-track{background:transparent}
+.modal-card::-webkit-scrollbar-thumb{background:#CDBFA8;border-color:var(--cream)}
 
 /* ---------- 화면 전환 ---------- */
 .screen{display:none;position:relative;min-height:100vh;min-height:100dvh}
