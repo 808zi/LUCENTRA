@@ -166,6 +166,7 @@ const DRINKS={
   berry:{name:'딸기 라떼', level:.6, c:['#C8344E','#E2708A','#F2C4CE','#FBEFF0'], s:[.22,.5,.82], top:'#FFF7F6', top2:'berry'},
   affo:{name:'아포가토', level:-.35, c:['#24140C','#3A2214','#4A2C1A','#5A3622'], s:[.3,.6,.9], top:'#6A4128', top2:'scoop'},
   earl:{name:'얼그레이 밀크티', level:.62, c:['#8A6448','#B08A68','#CBAE8E','#DCC3A6'], s:[.3,.6,.9], top:'#E4D0B6', top2:'ice'},
+  grapefruit:{name:'자몽에이드', level:.66, c:['#B8343A','#DE5A4C','#F08B6C','#F7B79A'], s:[.22,.52,.84], top:'#FBD3BE', top2:'grapefruit'},
   drip:{name:'핸드드립 커피', level:.5, c:['#1E0F08','#2E180C','#3E2212','#4E2C18'], s:[.3,.6,.9], top:'#5C3820', top2:'crema'},
   house:{name:'하우스 블렌드', level:.62, c:['#231D46','#463A86','#8E7CC9','#E9DCF5'], s:[.28,.55,.85], top:'#F4ECFF', top2:'glow'},
   empty:{name:'빈 잔', level:null},
@@ -276,7 +277,7 @@ function mount(canvas,opt){
       // 시나몬 가루 하트 대신 코코아 점
       for(let i=0;i<9;i++){ const a=i*2.4, r=.12+rnd(i)*.4; solid(G.sph,M.chain(S,M.t(Math.cos(a)*r,lv+.42*Math.sqrt(1-(r/rr)**2)-.03,Math.sin(a)*r),M.s(.035)),'#6E4630',{line:false,density:.4}); }
     }
-    if(d.top2==='berry' || d.top2==='ice'){
+    if(d.top2==='berry' || d.top2==='ice' || d.top2==='grapefruit'){
       const n=d.top2==='berry'?3:4;
       for(let i=0;i<n;i++){ const a=i/n*Math.PI*2+.4, r=.34;
         const m=M.chain(S,M.t(Math.cos(a)*r,lv-.02+rnd(i)*.08,Math.sin(a)*r),M.ry(a+rnd(i)),M.rx(.3+rnd(i+3)*.4),M.s(.2));
@@ -286,7 +287,16 @@ function mount(canvas,opt){
         solid(G.sph,M.chain(S,M.t(x+.02,lv+.17,z),M.s(.07,.03,.07)),'#4F8A3A',{ink:'#1E3A12',line:false}); });
       // 빨대
       const sm=M.chain(S,M.t(.3,TOP-.35,.1),M.rz(-.2),M.s(.065,1.0,.065));
-      solid(G.cyl,sm,d.top2==='berry'?'#F4E9DC':'#E9DCC4',{ink:'#6A5A48',density:.6,lw:.02});
+      solid(G.cyl,sm,d.top2==='berry'?'#F4E9DC':(d.top2==='grapefruit'?'#F6E4DA':'#E9DCC4'),{ink:'#6A5A48',density:.6,lw:.02});
+      if(d.top2==='grapefruit'){ // 잔 테두리에 꽂은 자몽 슬라이스
+        const R0=innerR(TOP)+.03, base=M.chain(S,M.ry(-.7),M.t(R0,TOP-.08,0),M.rx(Math.PI/2));
+        solid(G.cyl,M.mul(base,M.s(.46,.04,.46)),'#F2B45E',{ink:'#7A4A1A',density:.6,lw:.02});          // 껍질
+        solid(G.cyl,M.mul(base,M.s(.43,.055,.43)),'#FBEADB',{ink:'#C99A80',density:.4,line:false});     // 흰 속껍질
+        solid(G.cyl,M.mul(base,M.s(.385,.07,.385)),'#EE6F5E',{ink:'#7A1E18',density:.75,line:false});    // 과육
+        for(let i=0;i<10;i++){ const a=i/10*Math.PI*2;                                                   // 과육 칸막이
+          solid(G.cube,M.chain(base,M.ry(a),M.t(.19,0,0),M.s(.19,.075,.009)),'#FDE3D6',{line:false,density:.3}); }
+        solid(G.cyl,M.mul(base,M.s(.05,.078,.05)),'#FDE3D6',{line:false,density:.3});
+      }
       if(d.top2==='ice'){ // 얼그레이 찻잎
         solid(G.sph,M.chain(S,M.t(-.2,lv+.04,.15),M.ry(.6),M.s(.2,.03,.09)),'#556B3A',{ink:'#1E2A12',lw:.015});
       }
@@ -405,6 +415,16 @@ function mount(canvas,opt){
           if(FLAT.aN>=0){ gl.disableVertexAttribArray(FLAT.aN); gl.vertexAttrib3f(FLAT.aN,0,1,0); }
           gl.drawArrays(gl.LINES,0,ringFull.n); });
       }
+    }
+    if(d.top2==='grapefruit'){ // 올라오는 탄산 방울
+      const lv=d.level, inv=M.rx(-Math.atan2(camY,dist)), mq=opt.loop? Math.round(.6*opt.loop)/opt.loop : .6;
+      gl.disable(gl.DEPTH_TEST);
+      for(let i=0;i<22;i++){ const ph=(t*mq*(1+(i%3)*.25)+rnd(i+40))%1, a=i*2.39996, r=.1+rnd(i)*.5;
+        const y=LIQ_BOT+.08+ph*(lv-LIQ_BOT-.1), sz=(.022+rnd(i+7)*.03)*(.6+ph*.6), al=Math.min(1,(1-ph)*4)*Math.min(1,ph*6);
+        const m=M.chain(M.t(0,bob,0),M.ry(spin),M.t(Math.cos(a)*r,y,Math.sin(a)*r),M.ry(-spin),inv);
+        common(FLAT,M.mul(m,M.s(sz,sz,.001)),0); bind(FLAT,G.sph); gl.uniform3fv(FLAT.U.uLine,hex('#FFF1EA')); gl.uniform1f(FLAT.U.uA,al*.85); gl.drawElements(gl.TRIANGLES,G.sph.n,gl.UNSIGNED_SHORT,0);
+        common(FLAT,M.mul(m,M.s(sz*.6,sz*.6,.001)),0); bind(FLAT,G.sph); gl.uniform3fv(FLAT.U.uLine,hex('#F4907A')); gl.uniform1f(FLAT.U.uA,al*.5); gl.drawElements(gl.TRIANGLES,G.sph.n,gl.UNSIGNED_SHORT,0); }
+      gl.enable(gl.DEPTH_TEST);
     }
     glass(G.base,S,TH.glassA+.12); glass(G.gin,S); glass(G.gout,S); glass(G.rim,S,.5);
     // 반짝이 파티클 (재료가 닿는 곳)

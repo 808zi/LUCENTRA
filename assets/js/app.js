@@ -66,7 +66,7 @@ function layered(colors, top2){
   const prev = n > 1 ? colors.slice(0, n-1) : [last];
   const pick = i => prev[Math.min(prev.length-1, Math.floor(i*prev.length/3))];
   const c = [pick(0), pick(1), pick(2), last];
-  const level = -1.0 + Math.min(1, n/12) * 1.62;
+  const level = -1.0 + Math.min(1, n/R.questions.length) * 1.62;
   return {level, c, s:[.3,.55,.8], top:shade(last, .12), top2:top2 || '', streamC:last};
 }
 function shade(hex, k){
@@ -226,7 +226,7 @@ $('#qBack').addEventListener('click', () => {
 let pourT = 0;
 function pour(a){
   answers.push(a);
-  $('#pNum').textContent = pad(answers.length);
+  $('#pNum').textContent = pad(answers.length); $('#pTotal').textContent = '/ ' + pad(N);
   $('#pBar').style.width = (answers.length/N*100) + '%';
   $('#pIng').textContent = ingOf(a);
   $('#pDot').style.background = `radial-gradient(circle at 35% 35%, ${shade(colorOf(a), .35)}, ${colorOf(a)})`;
